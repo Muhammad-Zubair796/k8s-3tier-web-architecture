@@ -1,0 +1,36 @@
+# backend.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-api
+spec:
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: api
+        image: nginx:alpine  # In a real company, this would be your custom Python/Node image
+        env:
+        - name: DATABASE_HOST
+          value: "database-service"  # <-- THE HANDSHAKE! We tell the API where the DB is.
+        - name: DATABASE_PORT
+          value: "6379"
+        ports:
+        - containerPort: 80
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service
+spec:
+  selector:
+    app: backend
+  ports:
+  - port: 8080
+    targetPort: 80
